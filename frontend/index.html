@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- The inline #0a0a0f on <html> and <body> is not decoration: it kills the
+     white flash between the HTML landing and global.css parsing. On a
+     full-viewport dark site that flash is the single most visible defect. -->
+<html lang="en" style="background: #0a0a0f">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a0a0f" />
+    <meta
+      name="description"
+      content="SYNTH·SIGHT — a vision-language playground running 100% locally on one RTX 3080: in-browser MediaPipe pose tracking, deterministic art scoring, and a Qwen3-VL-8B chatbot that can see you."
+    />
+    <title>SYNTH·SIGHT</title>
+  </head>
+  <body style="background: #0a0a0f; margin: 0">
+    <div id="root"></div>
+    <noscript>
+      SYNTH·SIGHT needs JavaScript: the pose tracker, the WebGL scene and the
+      streaming chat all run in your browser.
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,31 @@
+# SYNTH·SIGHT backend — LOCKED pins. Every version here was resolved and
+# measured during research; do not bump, do not substitute.
+#
+# torch MUST be installed from the CPU index, i.e. always:
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# (the Dockerfile and the dev instructions in README.md both do this).
+
+# --- web layer ---
+fastapi==0.139.2
+uvicorn[standard]==0.51.0
+pydantic==2.13.4
+python-multipart==0.0.32
+sse-starlette==3.4.5
+# httpx 0.28.1, NOT the brand-new httpx2 rename — too fresh to bet a demo on.
+httpx==0.28.1
+
+# --- image mathematics (CPU) ---
+numpy==2.5.1
+# contrib flavor is REQUIRED: cv2.saliency lives in contrib and the composition
+# metrics depend on StaticSaliencySpectralResidual. NEVER install
+# opencv-python-headless alongside this — the two collide in the cv2 namespace.
+# NEVER 5.0.x.
+opencv-contrib-python-headless==4.13.0.92
+scikit-image==0.26.0
+scipy>=1.15,<2.0
+Pillow>=11.0
+
+# --- torch metrics, CPU only (the GPU is reserved for the VLM) ---
+torch==2.13.0
+lpips==0.1.4
+open_clip_torch==3.3.0

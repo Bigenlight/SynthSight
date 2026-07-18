@@ -1,0 +1,149 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   SYNTH·SIGHT — global stylesheet.
+   This is the SINGLE CSS entry point for the app (imported by src/main.tsx).
+   Nothing else should import a stylesheet.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/space-grotesk';
+@import './theme.css';
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+
+html {
+  background: #0a0a0f;
+  color: #f5f5f7;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: auto; /* Lenis owns scrolling — never let the UA fight it. */
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0a0a0f;
+  overflow-x: hidden;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  margin: 0;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+canvas {
+  display: block;
+}
+
+::selection {
+  background: #7c5cff;
+  color: #fff;
+}
+
+/* ── Scrollbar (thin, unobtrusive) ────────────────────────────────────────── */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* ── Focus ────────────────────────────────────────────────────────────────── */
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid #7c5cff;
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+/* ── Utilities ────────────────────────────────────────────────────────────── */
+
+/* Glassmorphism panel surface. Max blur 12px, and never more than two blurred
+   layers stacked at once (GPU budget — see the VRAM notes in the build spec). */
+@utility glass {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 1rem;
+}
+
+/* Static film-grain overlay. 64x64 tiled noise PNG at 5% over the whole page.
+   STATIC ONLY — never animated, never a shader. Drop one <div className="grain" />
+   at the app root. */
+@utility grain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url('data:image/png;base64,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');
+  background-repeat: repeat;
+  background-size: 64px 64px;
+}
+
+/* Centered content column on the locked 1200px measure. */
+@utility content {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

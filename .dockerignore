@@ -1,0 +1,48 @@
+# The build context is the repo root (see docker-compose.yml -> backend.build.context).
+# Keep it lean: a fat context means every `docker compose build` re-uploads hundreds
+# of MB to the daemon and busts the layer cache.
+
+.git/
+.gitignore
+.gitattributes
+.dockerignore
+
+# Host node_modules are Windows-resolved and would shadow the musl/linux tree
+# that `npm ci` installs inside the node:22-alpine stage. Never ship them.
+**/node_modules/
+**/dist/
+**/.vite/
+**/*.tsbuildinfo
+
+# The frontend build stage runs scripts/vendor-mediapipe.mjs itself, so the
+# host-vendored copy (~15MB of .task + wasm) must not enter the context.
+frontend/public/mediapipe/
+
+# Python local envs / caches — the image installs from requirements.txt.
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# Host-only orchestration and docs: not needed to build either stage.
+start.ps1
+scripts/
+docs/
+README.md
+docker-compose.yml
+
+# Large model blobs never belong in a build context (they live in the
+# `llama-cache` docker volume).
+**/*.gguf
+**/*.task
+
+# Editor / OS noise
+.idea/
+.vscode/
+**/.DS_Store
+**/Thumbs.db
+.env
+.env.local

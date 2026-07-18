@@ -1,0 +1,51 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   SYNTH·SIGHT — theme tokens (LOCKED design language)
+   Tailwind v4 token layer. Every other workstream consumes these as utility
+   classes (bg-void, text-ink, text-muted, bg-accent, border-line, font-display,
+   font-sans, …) and as raw CSS vars (--fs-hero, --fs-h2, …).
+   Do not add colors here. The palette is locked by the build spec.
+   ──────────────────────────────────────────────────────────────────────────── */
+
+@import 'tailwindcss';
+
+@theme {
+  /* Palette — locked */
+  --color-void: #0a0a0f;
+  --color-surface: #121218;
+  --color-ink: #f5f5f7;
+  --color-muted: #9a9aa8;
+  --color-accent: #7c5cff;
+  --color-mint: #3ddc97;
+  --color-rose: #ff5c8a;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-glass: rgba(255, 255, 255, 0.04);
+
+  /* Type families — vendored variable fonts (see global.css) */
+  --font-display: 'Space Grotesk Variable', sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+}
+
+:root {
+  /* Fluid type scale — locked */
+  --fs-hero: clamp(3rem, 2rem + 6vw, 8rem);
+  --fs-h2: clamp(2rem, 1.5rem + 2.5vw, 3.5rem);
+  --fs-h3: clamp(1.4rem, 1.2rem + 1vw, 2rem);
+  --fs-body: 1rem;
+  --fs-sm: 0.875rem;
+
+  /* Motion vocabulary — mirrors src/lib/motion.ts. Keep the two in sync. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-micro: 0.2s;
+  --dur-panel: 0.6s;
+  --dur-section: 0.9s;
+  --dur-hero: 1.6s;
+
+  /* Signature gradient — hero / metric fills */
+  --gradient-hero: linear-gradient(90deg, #7c5cff 0%, #3ddc97 100%);
+
+  /* Layout — 4px spacing grid, 1200px content max */
+  --content-max: 1200px;
+
+  color-scheme: dark;
+}

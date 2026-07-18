@@ -1,0 +1,97 @@
+name: synth-sight
+
+services:
+  # ---------------------------------------------------------------------------
+  # Tier 3 — the vision-language model, on the GPU.
+  #
+  # Image pin: `server-cuda` is the CUDA-12 build and is the ONLY correct tag for
+  # this host. Do NOT "upgrade" to :server-cuda13 — it requires CUDA >= 13.3 and
+  # hard-fails on this machine's driver 595.95 / CUDA 13.2 with
+  # `nvidia-container-cli: requirement error`.
+  #
+  # Flags are measured, not guessed: this exact command loads Qwen3-VL-8B-Instruct
+  # Q4_K_M + the F16 mmproj at 8348 MiB of the 10240 MiB on the RTX 3080, leaving
+  # ~1.7GB for the compositor + Chrome WebGL. Raising -c to 8192 or dropping the
+  # q8_0 KV cache measured at 9060 MiB used = 992 MiB free = out of headroom.
+  # Never add --no-mmproj-offload: CPU vision encode costs up to ~300s per image.
+  # ---------------------------------------------------------------------------
+  llm:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    container_name: synthsight-llm
+    command:
+      - -m
+      - /models/${LLM_MODEL_FILE:-model.gguf}
+      - --mmproj
+      - /models/${LLM_MMPROJ_FILE:-mmproj.gguf}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - -ngl
+      - "99"
+      - -c
+      - "4096"
+      - --cache-type-k
+      - q8_0
+      - --cache-type-v
+      - q8_0
+      - --mtmd-batch-max-tokens
+      - "2048"
+      - --no-webui
+    # Published for debugging and for scripts/smoke.ps1 (which talks straight to
+    # llama.cpp to validate the multimodal path). The browser never touches this
+    # port — all app traffic goes through the backend on :8000, same-origin.
+    ports:
+      - "8090:8080"
+    volumes:
+      - llama-cache:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      # Cold load of 6.2GB of weights off the volume + CUDA context creation.
+      start_period: 180s
+      start_interval: 5s
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Tier 2 — FastAPI. Owns all image mathematics (CPU) and is the single origin
+  # the browser talks to: it proxies the LLM over SSE and serves the built Vite
+  # bundle from /app/static. One origin => no CORS, no COOP/COEP anywhere.
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: synthsight-backend
+    environment:
+      LLM_BASE_URL: http://llm:8080
+      FRONTEND_DIST: /app/static
+      MAX_UPLOAD_BYTES: "20000000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      llm:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  # Created and populated by start.ps1 (`docker volume create llama-cache` + two
+  # resumable curl pulls). Declared external so `docker compose down -v` can
+  # never nuke 6.2GB of weights.
+  llama-cache:
+    external: true

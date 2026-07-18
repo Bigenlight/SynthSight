@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "jsx": "react-jsx",
+    "useDefineForClassFields": true,
+
+    "types": ["vite/client"],
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": false,
+
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+
+    // Deliberately OFF. `tsc -b` gates `vite build`, and eleven engineers are
+    // writing this tree in parallel — a stray unused import must not be able to
+    // fail the demo build. Real type errors still do.
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+
+    // three/drei/postprocessing ship large .d.ts graphs; checking them costs
+    // ~10s per build and finds nothing actionable in our own code.
+    "skipLibCheck": true,
+
+    // tsc is a type-checker here, not an emitter — vite does the emitting.
+    // Supported in --build mode since TS 5.6.
+    "noEmit": true
+  },
+  "include": ["src", "vite.config.ts"]
+}

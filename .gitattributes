@@ -1,0 +1,53 @@
+# Baseline: let git normalize text files in the index to LF.
+* text=auto
+
+# ---------------------------------------------------------------------------
+# Windows-side tooling MUST be CRLF.
+# PowerShell 5.1 is tolerant of LF, but the ISE/older hosts and signed-script
+# tooling are not — and these files are only ever executed on the host.
+# ---------------------------------------------------------------------------
+*.ps1   text eol=crlf
+*.psm1  text eol=crlf
+*.psd1  text eol=crlf
+*.cmd   text eol=crlf
+*.bat   text eol=crlf
+
+# ---------------------------------------------------------------------------
+# Everything that is executed INSIDE a Linux container MUST be LF.
+# A CRLF Dockerfile RUN line or a CRLF healthcheck shell script fails with the
+# infamous `/bin/sh^M: bad interpreter`.
+# ---------------------------------------------------------------------------
+Dockerfile      text eol=lf
+*.Dockerfile    text eol=lf
+*.dockerfile    text eol=lf
+.dockerignore   text eol=lf
+*.sh            text eol=lf
+*.yml           text eol=lf
+*.yaml          text eol=lf
+
+# Source that crosses the host/container boundary: keep LF so the hash of a
+# file is identical whether it was checked out on Windows or built in Docker.
+*.py    text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.mjs   text eol=lf
+*.js    text eol=lf
+*.json  text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+
+# ---------------------------------------------------------------------------
+# Binaries — never touch these.
+# ---------------------------------------------------------------------------
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.webp   binary
+*.ico    binary
+*.woff   binary
+*.woff2  binary
+*.wasm   binary
+*.task   binary
+*.gguf   binary
